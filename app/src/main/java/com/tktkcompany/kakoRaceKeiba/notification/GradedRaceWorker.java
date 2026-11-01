@@ -61,6 +61,8 @@ public class GradedRaceWorker extends Worker {
     /** オフにしたら、予約済みの通知も取り消す */
     public static void setEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, enabled).apply();
+        // バッチが読む設定にも書く
+        PushTokens.saveGradedSetting(enabled);
         if (!enabled) WorkManager.getInstance(context).cancelAllWorkByTag(WORK_TAG);
     }
 

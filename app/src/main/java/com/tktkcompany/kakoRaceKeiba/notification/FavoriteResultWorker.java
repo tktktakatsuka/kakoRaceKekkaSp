@@ -53,6 +53,8 @@ public class FavoriteResultWorker extends Worker {
 
     /** 定期チェックを登録する（登録済みならそのまま） */
     public static void schedule(Context context) {
+        // 398 から通知はバッチ（PC）が送るので、端末の中では見に行かない
+        if (PushTokens.FROM_BATCH) return;
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
@@ -68,6 +70,8 @@ public class FavoriteResultWorker extends Worker {
      * お気に入りに加えた馬の出走前の通知を、次の定期チェックより前に予約できるようにする。
      */
     public static void runOnce(Context context) {
+        // 398 から通知はバッチ（PC）が送る。推し馬を足したときなどの呼び出しは、そのままにしておく
+        if (PushTokens.FROM_BATCH) return;
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(FavoriteResultWorker.class)
                 // 直前に加えたお気に入りが Firebase に書き込まれるのを少し待つ
                 .setInitialDelay(10, TimeUnit.SECONDS)

@@ -57,7 +57,7 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.tktkcompany.kakoRaceKeiba.databinding.ActivityMainBinding;
 import com.tktkcompany.kakoRaceKeiba.dto.SharedViewModel;
-import com.tktkcompany.kakoRaceKeiba.notification.FavoriteResultWorker;
+import com.tktkcompany.kakoRaceKeiba.notification.PushTokens;
 import com.tktkcompany.kakoRaceKeiba.notification.NotificationHelper;
 import com.tktkcompany.kakoRaceKeiba.ui.entries.EntriesFragment;
 import com.tktkcompany.kakoRaceKeiba.ui.home.HomeFragment;
@@ -188,11 +188,8 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // お気に入り馬の結果チェックを定期実行
-        FavoriteResultWorker.schedule(this);
+        // 通知は 398 からバッチ（PC）が送る。宛先の保存は、ゲストのログインが済んだあと（ensureGuest）で行う
         if (savedInstanceState == null) {
-            // ほかの画面で加えたお気に入りも、発走前の通知を早めに予約しておく
-            FavoriteResultWorker.runOnce(this);
             handleNotificationIntent(getIntent());
         }
 
@@ -430,6 +427,8 @@ public class MainActivity extends AppCompatActivity {
             new ViewModelProvider(this).get(SharedViewModel.class).setUid(user.getUid());
             updateHomeFragmentUI(user);
             refreshAdFree();
+            // バッチが通知を送れるよう、この端末の宛先と通知の設定を保存する
+            PushTokens.sync(this);
         });
     }
 
@@ -464,6 +463,8 @@ public class MainActivity extends AppCompatActivity {
                 new ViewModelProvider(this).get(SharedViewModel.class).setUid(user.getUid());
                 Toast.makeText(this, Lang.t("ログイン成功: ", "Signed in: ") + GuestAccount.displayName(user), Toast.LENGTH_SHORT).show();
                 refreshAdFree();
+                // ログインし直して uid が変わったので、宛先を新しい uid に保存し直す
+                PushTokens.sync(this);
             } else {
                 Log.w(TAG, "signInWithCredential:failure");
                 Toast.makeText(this, Lang.t("Firebaseでの認証に失敗しました。", "Firebase authentication failed."), Toast.LENGTH_SHORT).show();
