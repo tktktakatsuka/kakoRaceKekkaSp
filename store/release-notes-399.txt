@@ -1,7 +1,9 @@
 ■ 日本語（ja-JP）
+・アプリの名前を「推し馬ノート」に変えました（ホーム画面のアイコンの名前も変わります）
 ・ホームのいちばん下から、プライバシーポリシーを開けるようにしました
 ・そのほか細かな改善
 
 ■ English (en-US)
+・The app is now called "Oshiuma Note" (the name under the home screen icon changes too)
 ・You can now open the privacy policy from the bottom of Home
 ・Other small improvements
