@@ -4,9 +4,13 @@ import com.tktkcompany.kakoRaceKeiba.ads.AdUnits;
 import com.tktkcompany.kakoRaceKeiba.ads.BannerAd;
 import com.tktkcompany.kakoRaceKeiba.auth.GuestAccount;
 import com.tktkcompany.kakoRaceKeiba.ui.theme.Palette;
+import com.tktkcompany.kakoRaceKeiba.share.ReviewPrompt;
 import com.tktkcompany.kakoRaceKeiba.util.Lang;
 
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 
 import android.util.Log;
@@ -83,6 +87,7 @@ public class HomeFragment extends Fragment {
         });
 
         binding.textDeleteAccount.setOnClickListener(v -> confirmDeleteAccount());
+        binding.textPrivacyPolicy.setOnClickListener(v -> openPrivacyPolicy());
 
         // Supabaseから開催中の競馬場リストを取得
         SupabaseManager.fetchActiveCourses(new SupabaseManager.SupabaseCallback<List<String>>() {
@@ -184,12 +189,28 @@ public class HomeFragment extends Fragment {
         FavoriteHorseNames.load(favorites -> {
             if (binding == null) return;
             if (favoritesStrip == null) {
-                favoritesStrip = new FavoritesStrip(binding.spotlightContainer, binding.layoutMyHorses, binding.myHorsesContainer);
+                favoritesStrip = new FavoritesStrip(binding.spotlightContainer, binding.layoutMyHorses, binding.myHorsesContainer,
+                        this::onFavoritesShown);
             }
             // 空でも呼ぶ（主役のカードに推し馬を見つける案内を出し、横並びの欄を隠す）
             favoritesStrip.show(favorites);
         });
         showProfilePrompt();
+    }
+
+    /** 推し馬の結果を見せたあとは、評価をお願いする時期かもしれない */
+    private void onFavoritesShown(Spotlight.Pick pick) {
+        if (binding == null || getActivity() == null) return;
+        ReviewPrompt.onFavoritesShown(getActivity(), pick.result != null && ReviewPrompt.isGoodResult(pick.result.getRank()));
+    }
+
+    /** プライバシーポリシーをブラウザで開く */
+    private void openPrivacyPolicy() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(getContext(), Lang.t("ブラウザを開けませんでした", "Couldn't open a browser"), Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** プロフ帳をまだ作っていなければ「📒 わたしのプロフ帳をつくろう」 */
@@ -232,6 +253,8 @@ public class HomeFragment extends Fragment {
         });
     }
 
+
+    private static final String PRIVACY_POLICY_URL = "https://tktktakatsuka.github.io/kakoRaceKekkaSp/privacy.html";
 
     private FavoritesStrip favoritesStrip;
 

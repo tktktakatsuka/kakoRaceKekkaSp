@@ -1,0 +1,7 @@
+■ 日本語（ja-JP）
+・ホームのいちばん下から、プライバシーポリシーを開けるようにしました
+・そのほか細かな改善
+
+■ English (en-US)
+・You can now open the privacy policy from the bottom of Home
+・Other small improvements

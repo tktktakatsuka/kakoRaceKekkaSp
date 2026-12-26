@@ -73,6 +73,8 @@ final class FavoritesStrip {
     private final View section;
     private final LinearLayout container;
     private final Handler main = new Handler(Looper.getMainLooper());
+    /** 次走・結果を読み終えて並べたあとに、主役に選んだ馬を知らせる */
+    @Nullable private final java.util.function.Consumer<Spotlight.Pick> onLoaded;
     private int generation;
     // 最後に並べた馬（飾りを読み込んだあとや、飾りを変えたあとに描き直すため）
     private List<Item> shown = new ArrayList<>();
@@ -83,7 +85,9 @@ final class FavoritesStrip {
     // 推し馬ごとの貢いだ金額（読み終えるまでは空。キーは FavoriteHorseNames.normalize 済みの名前）
     private Map<String, Mitsugi.Tally> mitsugi = new HashMap<>();
 
-    FavoritesStrip(FrameLayout spotlight, View section, LinearLayout container) {
+    FavoritesStrip(FrameLayout spotlight, View section, LinearLayout container,
+                   @Nullable java.util.function.Consumer<Spotlight.Pick> onLoaded) {
+        this.onLoaded = onLoaded;
         this.spotlight = spotlight;
         this.section = section;
         this.container = container;
@@ -154,6 +158,7 @@ final class FavoritesStrip {
                 if (gen != generation) return;
                 loadedFavorites = snapshot;
                 render(sorted, true);
+                if (onLoaded != null) onLoaded.accept(Spotlight.pick(sorted, LocalDateTime.now()));
             });
         });
     }
